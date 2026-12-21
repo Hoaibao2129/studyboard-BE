@@ -1,6 +1,6 @@
 # CLAUDE.md — Study_board
 
-Backend API viết bằng NestJS. Hiện mới ở mức **source base**: chỉ có `AppController`/`AppService` mẫu, chưa có module nghiệp vụ nào.
+Backend API viết bằng NestJS. Đã có: auth (đăng ký / đăng nhập JWT + refresh token), tạo & liệt kê board. Spec ở `docs/specs/`.
 
 ## Công nghệ
 
@@ -9,7 +9,7 @@ Backend API viết bằng NestJS. Hiện mới ở mức **source base**: chỉ 
 | Framework | NestJS 12 (`@nestjs/platform-express`) | TypeScript 6, `strict` |
 | DB | MongoDB qua `@nestjs/mongoose` + `mongoose` 9 | Kết nối ở `src/app.module.ts`, đọc `MONGODB_URI` |
 | Config | `@nestjs/config` | `ConfigModule` global, đọc `.env` |
-| Validate | Zod 4 | Dùng `StandardSchemaValidationPipe` có sẵn của Nest, bật global trong `src/main.ts` |
+| Validate | Zod 4 | Dùng `StandardSchemaValidationPipe` có sẵn của Nest, bật global trong `src/app.setup.ts` |
 | API docs | `@nestjs/swagger` | UI ở `/docs` |
 | Test | Jest 30 + `ts-jest` (ESM) | Unit `src/**/*.spec.ts`, e2e `test/*.e2e-spec.ts` |
 | Lint / format | oxlint, prettier | |
@@ -18,13 +18,18 @@ Backend API viết bằng NestJS. Hiện mới ở mức **source base**: chỉ 
 
 ```
 src/
-  main.ts          # bootstrap: global Zod pipe, Swagger, listen PORT
+  main.ts          # bootstrap: configureApp, Swagger, listen PORT
+  app.setup.ts     # configureApp: global Zod pipe (lỗi → VALIDATION_FAILED), CORS — dùng chung cho test HTTP
+  app.http.spec.ts # test HTTP cả app với model Mongoose giả (không cần DB)
+  common/          # BaseRepository, ErrorCode/AppException, GlobalExceptionFilter, JwtAuthGuard, @CurrentUser, env schema
+  modules/         # users, sessions, auth, boards, cards, activities
+  scripts/         # script chạy tay (seed:roadmap)
   app.module.ts    # root module: ConfigModule, MongooseModule, import các module khác
   app.controller.ts / app.service.ts   # mẫu
 test/
   app.e2e-spec.ts, jest-e2e.json
 jest.config.json   # config unit test
-.env / .env.example  # PORT, MONGODB_URI
+.env / .env.example  # PORT, MONGODB_URI, JWT_ACCESS_SECRET, JWT_ACCESS_TTL, REFRESH_TOKEN_TTL_DAYS, CORS_ORIGIN (validate bằng Zod lúc khởi động: common/config/env.schema.ts)
 ```
 
 ## Luồng request & tổ chức code
