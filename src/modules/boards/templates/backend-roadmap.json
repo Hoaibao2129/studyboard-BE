@@ -1,0 +1,531 @@
+{
+  "board": {
+    "name": "Ôn tập Backend Middle",
+    "description": "Node.js + MongoDB, lộ trình chuẩn bị phỏng vấn",
+    "color": "blue",
+    "template": "backend_roadmap",
+    "columns": [
+      {
+        "key": "todo",
+        "name": "Cần ôn",
+        "is_done": false
+      },
+      {
+        "key": "learning",
+        "name": "Đang ôn",
+        "is_done": false
+      },
+      {
+        "key": "review",
+        "name": "Cần ôn lại",
+        "is_done": false
+      },
+      {
+        "key": "mastered",
+        "name": "Đã nắm chắc",
+        "is_done": true
+      }
+    ],
+    "labels": [
+      {
+        "key": "js",
+        "name": "JS / TS core",
+        "color": "red"
+      },
+      {
+        "key": "node",
+        "name": "Node.js & NestJS",
+        "color": "green"
+      },
+      {
+        "key": "mongo",
+        "name": "MongoDB & SQL",
+        "color": "blue"
+      },
+      {
+        "key": "api",
+        "name": "API & 3rd-party",
+        "color": "yellow"
+      },
+      {
+        "key": "async",
+        "name": "Queue · Kafka · Redis · ES",
+        "color": "teal"
+      },
+      {
+        "key": "arch",
+        "name": "Kiến trúc",
+        "color": "pink"
+      },
+      {
+        "key": "more",
+        "name": "Mở rộng",
+        "color": "gray"
+      },
+      {
+        "key": "case",
+        "name": "Case & phỏng vấn",
+        "color": "gray"
+      }
+    ]
+  },
+  "cards": [
+    {
+      "ref": "js-loop",
+      "label": "js",
+      "title": "Event loop & bất đồng bộ",
+      "priority": "high",
+      "status": "todo",
+      "checklist": [
+        "Call stack, heap, Node APIs, callback queue",
+        "Microtask vs macrotask",
+        "Các phase event loop; nextTick chạy trước Promise",
+        "Đoán thứ tự log setTimeout / Promise / nextTick / setImmediate",
+        "Blocking event loop và cách xử lý"
+      ]
+    },
+    {
+      "ref": "js-async",
+      "label": "js",
+      "title": "Promise & async/await",
+      "priority": "high",
+      "status": "todo",
+      "checklist": [
+        "Promise states, chaining, error propagation",
+        "Promise.all / allSettled / race / any",
+        "await tuần tự vs song song",
+        "Giới hạn concurrency khi gọi 3rd-party",
+        "Unhandled rejection, xử lý lỗi tập trung"
+      ]
+    },
+    {
+      "ref": "js-lang",
+      "label": "js",
+      "title": "Ngôn ngữ JS",
+      "priority": "normal",
+      "status": "todo",
+      "checklist": [
+        "Scope, hoisting, TDZ",
+        "Closure và ví dụ thực tế",
+        "this, call / apply / bind",
+        "Prototype chain",
+        "Value vs reference, deep copy",
+        "== vs ===, optional chaining, ??",
+        "GC và memory leak phổ biến",
+        "CommonJS vs ES Modules"
+      ]
+    },
+    {
+      "ref": "js-ts",
+      "label": "js",
+      "title": "TypeScript",
+      "priority": "normal",
+      "status": "todo",
+      "checklist": [
+        "interface vs type, union / intersection",
+        "Generics, utility types",
+        "unknown vs any vs never, type guard",
+        "Decorators và metadata",
+        "strict mode"
+      ]
+    },
+    {
+      "ref": "node-rt",
+      "label": "node",
+      "title": "Node.js runtime",
+      "priority": "high",
+      "status": "todo",
+      "checklist": [
+        "V8 + libuv, thread pool",
+        "CPU-bound vs I/O-bound, worker_threads",
+        "cluster vs PM2 vs container",
+        "Streams và backpressure",
+        "Buffer, EventEmitter",
+        "Graceful shutdown",
+        "Phát hiện memory leak",
+        "Operational vs programmer error"
+      ]
+    },
+    {
+      "ref": "node-nest",
+      "label": "node",
+      "title": "NestJS",
+      "priority": "high",
+      "status": "todo",
+      "checklist": [
+        "Module / controller / provider, DI",
+        "Request lifecycle: middleware → guard → interceptor → pipe → filter",
+        "Provider scope",
+        "DTO + class-validator, config",
+        "Cấu trúc repo, circular dependency",
+        "Microservices transport, CQRS module",
+        "Express vs Fastify adapter"
+      ]
+    },
+    {
+      "ref": "mg-model",
+      "label": "mongo",
+      "title": "Data modeling",
+      "priority": "high",
+      "status": "todo",
+      "checklist": [
+        "Embed vs reference, giới hạn 16MB",
+        "Schema patterns: bucket, computed, subset…",
+        "Denormalization và giữ nhất quán",
+        "Thiết kế schema đơn hàng + sản phẩm + seller"
+      ]
+    },
+    {
+      "ref": "mg-index",
+      "label": "mongo",
+      "title": "Index & hiệu năng",
+      "priority": "high",
+      "status": "todo",
+      "checklist": [
+        "Compound index, quy tắc ESR",
+        "Covered / partial / TTL / unique / text index",
+        "Đọc explain()",
+        "Index làm chậm write, tìm slow query",
+        "Pagination skip/limit vs cursor"
+      ]
+    },
+    {
+      "ref": "mg-agg",
+      "label": "mongo",
+      "title": "Aggregation",
+      "priority": "normal",
+      "status": "todo",
+      "checklist": [
+        "Các stage chính, đặt $match sớm",
+        "$lookup đắt khi nào"
+      ]
+    },
+    {
+      "ref": "mg-ops",
+      "label": "mongo",
+      "title": "Nhất quán & vận hành",
+      "priority": "high",
+      "status": "todo",
+      "checklist": [
+        "Atomic 1 document, multi-doc transaction",
+        "Write / read concern, read preference",
+        "Replica set",
+        "Sharding, shard key",
+        "Optimistic locking, chống race khi trừ kho",
+        "Change Streams",
+        "Mongoose: lean, populate, N+1"
+      ]
+    },
+    {
+      "ref": "mg-sql",
+      "label": "mongo",
+      "title": "SQL để so sánh",
+      "priority": "normal",
+      "status": "todo",
+      "checklist": [
+        "ACID, isolation levels",
+        "JOIN, normalization, index PostgreSQL",
+        "CAP, BASE vs ACID",
+        "So sánh MongoDB vs PostgreSQL theo use case"
+      ]
+    },
+    {
+      "ref": "api-rest",
+      "label": "api",
+      "title": "REST & thiết kế API",
+      "priority": "high",
+      "status": "todo",
+      "checklist": [
+        "Methods, status code, idempotency",
+        "Idempotency key",
+        "Versioning, pagination, chuẩn lỗi",
+        "HTTP/1.1 vs HTTP/2, CORS",
+        "REST vs GraphQL vs gRPC"
+      ]
+    },
+    {
+      "ref": "api-hook",
+      "label": "api",
+      "title": "Webhook",
+      "priority": "high",
+      "status": "todo",
+      "checklist": [
+        "Webhook vs polling",
+        "Bên nhận: HMAC, trả 200 nhanh, dedupe, sai thứ tự",
+        "Bên gửi: retry backoff, dead letter",
+        "Ví dụ GHTK / Viettel Post, cổng thanh toán"
+      ]
+    },
+    {
+      "ref": "api-rt",
+      "label": "api",
+      "title": "Realtime: WebSocket, SSE, polling",
+      "priority": "normal",
+      "status": "todo",
+      "checklist": [
+        "So sánh polling / long polling / SSE / WebSocket",
+        "Handshake, heartbeat, reconnect",
+        "Scale nhiều instance: Redis adapter",
+        "Xác thực kết nối WebSocket"
+      ]
+    },
+    {
+      "ref": "api-3rd",
+      "label": "api",
+      "title": "Tích hợp 3rd-party",
+      "priority": "high",
+      "status": "todo",
+      "checklist": [
+        "Timeout, retry, circuit breaker",
+        "Rate limit của bên thứ 3",
+        "Bảo mật key, log đối soát",
+        "Adapter pattern",
+        "Reconciliation khi mất webhook"
+      ]
+    },
+    {
+      "ref": "as-queue",
+      "label": "async",
+      "title": "Message queue",
+      "priority": "high",
+      "status": "todo",
+      "checklist": [
+        "Tại sao cần queue",
+        "Ack / nack, retry, DLQ",
+        "At-most / at-least / exactly-once",
+        "Priority, delayed, stalled job",
+        "RabbitMQ exchange, routing key"
+      ]
+    },
+    {
+      "ref": "as-kafka",
+      "label": "async",
+      "title": "Kafka",
+      "priority": "high",
+      "status": "todo",
+      "checklist": [
+        "Topic, partition, offset, consumer group",
+        "Thứ tự trong partition, chọn key",
+        "Commit offset, rebalance, lag",
+        "Kafka vs RabbitMQ / BullMQ"
+      ]
+    },
+    {
+      "ref": "as-redis",
+      "label": "async",
+      "title": "Redis",
+      "priority": "high",
+      "status": "todo",
+      "checklist": [
+        "Kiểu dữ liệu và use case",
+        "Cache-aside, write-through, write-behind",
+        "Stampede, penetration, avalanche",
+        "Distributed lock",
+        "Pub/Sub, RDB vs AOF, eviction"
+      ]
+    },
+    {
+      "ref": "as-es",
+      "label": "async",
+      "title": "Elasticsearch",
+      "priority": "normal",
+      "status": "todo",
+      "checklist": [
+        "Inverted index, analyzer tiếng Việt",
+        "Shard, replica, mapping, match vs term",
+        "Sync MongoDB → ES",
+        "ES vs Mongo text index / Atlas Search",
+        "ELK cho log"
+      ]
+    },
+    {
+      "ref": "ar-compare",
+      "label": "arch",
+      "title": "Monolith vs microservices vs event-driven",
+      "priority": "high",
+      "status": "todo",
+      "checklist": [
+        "Ưu / nhược từng kiến trúc",
+        "Modular monolith",
+        "Khi nào nên tách service"
+      ]
+    },
+    {
+      "ref": "ar-micro",
+      "label": "arch",
+      "title": "Microservice patterns",
+      "priority": "high",
+      "status": "todo",
+      "checklist": [
+        "Tách theo domain (DDD)",
+        "Database per service",
+        "API Gateway, BFF",
+        "Sync vs async",
+        "Saga + compensating transaction",
+        "Circuit breaker, bulkhead",
+        "Strangler fig"
+      ]
+    },
+    {
+      "ref": "ar-event",
+      "label": "arch",
+      "title": "Event-driven patterns",
+      "priority": "high",
+      "status": "todo",
+      "checklist": [
+        "Event vs command",
+        "Transactional Outbox",
+        "Idempotent consumer",
+        "CQRS, Event Sourcing"
+      ]
+    },
+    {
+      "ref": "ar-code",
+      "label": "arch",
+      "title": "Design pattern & nguyên tắc",
+      "priority": "normal",
+      "status": "todo",
+      "checklist": [
+        "SOLID, DRY, KISS, YAGNI",
+        "Repository, Factory, Strategy, Adapter…",
+        "Clean / Hexagonal architecture"
+      ]
+    },
+    {
+      "ref": "mo-sec",
+      "label": "more",
+      "title": "Security & Auth",
+      "priority": "high",
+      "status": "todo",
+      "checklist": [
+        "Session vs JWT, refresh token",
+        "OAuth2 / OIDC, RBAC vs ABAC",
+        "bcrypt / argon2",
+        "OWASP: NoSQL injection, XSS, CSRF, SSRF, IDOR",
+        "Rate limiting",
+        "Secret, HTTPS / TLS"
+      ]
+    },
+    {
+      "ref": "mo-sd",
+      "label": "more",
+      "title": "System design cơ bản",
+      "priority": "high",
+      "status": "todo",
+      "checklist": [
+        "Scale dọc vs ngang, load balancer",
+        "CDN, cache nhiều tầng, read replica",
+        "Ước lượng QPS, storage",
+        "URL shortener, notification, flash sale",
+        "Hệ thống video / OTT tổng quan"
+      ]
+    },
+    {
+      "ref": "mo-obs",
+      "label": "more",
+      "title": "Observability & vận hành",
+      "priority": "normal",
+      "status": "todo",
+      "checklist": [
+        "Structured logging, request id",
+        "Metrics, tracing",
+        "Liveness vs readiness",
+        "Quy trình xử lý sự cố"
+      ]
+    },
+    {
+      "ref": "mo-test",
+      "label": "more",
+      "title": "Testing",
+      "priority": "normal",
+      "status": "todo",
+      "checklist": [
+        "Test pyramid, mock vs stub",
+        "Jest, Supertest, testcontainers"
+      ]
+    },
+    {
+      "ref": "mo-devops",
+      "label": "more",
+      "title": "DevOps",
+      "priority": "normal",
+      "status": "todo",
+      "checklist": [
+        "Docker, multi-stage build",
+        "CI/CD, rolling / blue-green / canary",
+        "Kubernetes cơ bản",
+        "Git flow, migration an toàn"
+      ]
+    },
+    {
+      "ref": "mo-ai",
+      "label": "more",
+      "title": "AI trong công việc BE",
+      "priority": "normal",
+      "status": "todo",
+      "checklist": [
+        "Dùng AI IDE và kiểm soát chất lượng",
+        "Spec-driven development",
+        "Token, function calling, RAG, MCP",
+        "Tích hợp LLM vào backend"
+      ]
+    },
+    {
+      "ref": "mo-soft",
+      "label": "more",
+      "title": "Kỹ năng làm việc với PO",
+      "priority": "normal",
+      "status": "todo",
+      "checklist": [
+        "Giải thích cho người không kỹ thuật",
+        "Ước lượng, phát hiện rủi ro sớm",
+        "Tốc độ vs technical debt"
+      ]
+    },
+    {
+      "ref": "cs-stories",
+      "label": "case",
+      "title": "Case thực tế (STAR)",
+      "priority": "high",
+      "status": "todo",
+      "checklist": [
+        "API chuẩn bị đơn hàng loạt ở BIDU",
+        "Một lần tối ưu hiệu năng có số liệu",
+        "Một sự cố production",
+        "Đề xuất khác yêu cầu ban đầu",
+        "Kiến trúc BIDU và hướng scale x10"
+      ]
+    },
+    {
+      "ref": "cs-mock",
+      "label": "case",
+      "title": "Câu hỏi mẫu nói to",
+      "priority": "high",
+      "status": "todo",
+      "checklist": [
+        "Node single-thread xử lý nghìn request",
+        "API chậm giờ cao điểm",
+        "Chống bán vượt tồn kho",
+        "Thanh toán xong nhưng mất webhook",
+        "Kafka vs BullMQ",
+        "Schema comment lồng / lịch sử xem video",
+        "Có nên tách microservices",
+        "Message không bị xử lý 2 lần",
+        "JWT bị lộ, logout với JWT",
+        "Dùng AI và kiểm soát rủi ro"
+      ]
+    },
+    {
+      "ref": "cs-ask",
+      "label": "case",
+      "title": "Câu hỏi hỏi lại nhà tuyển dụng",
+      "priority": "normal",
+      "status": "todo",
+      "checklist": [
+        "Kiến trúc, stack, quy mô",
+        "Quy trình PO – BE – FE",
+        "Thách thức kỹ thuật lớn nhất"
+      ]
+    }
+  ]
+}

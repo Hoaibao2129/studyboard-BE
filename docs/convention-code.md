@@ -1,6 +1,6 @@
 # Convention code — Study_board
 
-> Trạng thái: **DRAFT — chờ duyệt**. Các chỗ cần quyết định được đánh dấu `❓`.
+> Trạng thái: **DRAFT**. Các điểm từng để `❓` đã chốt khi làm feature `auth` / `boards` (2026-12-21).
 
 Tài liệu này quy định cách tổ chức code và luồng xử lý request. Mọi module mới phải theo đúng các tầng dưới đây.
 
@@ -101,7 +101,7 @@ src/
 Đặt tên:
 - File: `kebab-case` + hậu tố tầng (`user-profile.service.ts`, `role.enum.ts`).
 - Class: `PascalCase` + hậu tố (`UserProfileService`, `UserProfileRepository`).
-- Enum: tên `PascalCase` số ít (`Role`, `OrderStatus`); key `PascalCase` hoặc `UPPER_SNAKE` (chọn 1 — ❓ đề xuất `UPPER_SNAKE` cho `ErrorCode`, `PascalCase` cho phần còn lại); value là **string** lowercase/snake.
+- Enum: tên `PascalCase` số ít (`Role`, `OrderStatus`); key `PascalCase` hoặc `UPPER_SNAKE` (`UPPER_SNAKE` cho `ErrorCode`, `PascalCase` cho phần còn lại); value là **string** lowercase/snake.
 - Zod schema: `PascalCase` + `Schema` (`CreateUserSchema`); type cùng tên bỏ `Schema` + `Dto` (`CreateUserDto`).
 - **Không tạo file barrel `index.ts`** (dễ sinh import vòng, xem mục 4).
 
@@ -219,7 +219,7 @@ Quy tắc:
 
 ## 6. Validate với Zod
 
-Pipe `StandardSchemaValidationPipe` bật global ở `main.ts` (có `exceptionFactory` để trả lỗi theo format chung, mục 11). Chỉ cần gắn schema vào param.
+Pipe `StandardSchemaValidationPipe` bật global ở `src/app.setup.ts` (`configureApp`, dùng chung cho `main.ts` và test HTTP), có `exceptionFactory` để trả lỗi theo format chung (mục 11). Chỉ cần gắn schema vào param.
 
 ```ts
 // modules/users/dto/create-user.dto.ts
@@ -271,7 +271,9 @@ remove(@Param('id', { schema: ObjectIdSchema }) id: string) { … }
 
 - Guard dùng chung đặt ở `common/guards/`, riêng 1 module thì đặt trong module.
 - Guard trả `true` hoặc throw `AppException(ErrorCode.UNAUTHORIZED | ErrorCode.FORBIDDEN)`.
-- ❓ Cơ chế auth (JWT, session, API key…) chưa chọn — bổ sung khi làm module auth.
+- **Auth = JWT Bearer** (`docs/specs/auth/`): `JwtAuthGuard` (`common/guards/`) chỉ kiểm chữ ký + hạn access token, gắn `request.user = { userId, sessionId }`; lấy ra bằng `@CurrentUser()`. Guard trả `UNAUTHORIZED` khi thiếu / sai / hết hạn token.
+- `JwtModule` đăng ký `global` trong `AppModule` (hạ tầng như `ConfigModule`) để mọi feature module dùng `@UseGuards(JwtAuthGuard)` mà không import `AuthModule`.
+- Tham số chỉ để đọc user (`@CurrentUser()`) không qua Zod pipe (pipe bỏ qua custom decorator).
 
 ---
 
@@ -382,8 +384,9 @@ Quy ước bên trong:
 - `updateById` dùng `{ new: true, runValidators: true }`.
 - `paginate` chạy `find` + `countDocuments` song song (`Promise.all`).
 - Không throw, không `try/catch`: không tìm thấy → trả `null`; lỗi DB để nổi lên filter.
-- ❓ Soft delete (`deletedAt`) — có áp dụng mặc định cho mọi collection không?
-- ❓ Đề xuất: các method nhận `filter` tự do (`findOne/findMany/count/exists/updateMany/deleteMany`) để `protected`, buộc repository con viết method tên nghiệp vụ; chỉ `create/findById/updateById/deleteById/paginate` là `public`.
+- Soft delete **không** mặc định: collection có `deleted_at` (hiện là `boards`, `cards`) dùng `SoftDeleteRepository` (`common/database/soft-delete.repository.ts`) — mọi query tự thêm `deleted_at: null`, có `softDeleteById` / `restoreById`.
+- Các method nhận `filter` tự do (`findOne/findMany/count/exists/updateOne/updateMany/deleteMany/aggregate`) là `protected`, buộc repository con viết method tên nghiệp vụ; chỉ `create/createMany/findById/updateById/deleteById/paginate` là `public`.
+- Repository mới chỉ `extends` base; method nghiệp vụ chỉ thêm khi có feature cần.
 
 ### 10.2 Repository của module
 
@@ -484,9 +487,9 @@ export class AppException extends HttpException {
 | Lỗi bắt được | HTTP | `code` trả về | Ghi chú |
 |---|---|---|---|
 | `AppException` | theo `ERROR_MESSAGES` | code của nó | Lỗi nghiệp vụ |
-| Lỗi Zod (qua `exceptionFactory` của pipe) | 400 | `VALIDATION_FAILED` | `details` = `[{ path, message }]` |
+| Lỗi Zod (qua `exceptionFactory` của pipe) | 400 | `VALIDATION_FAILED` | `details` = `[{ field, message }]`, `field` là path nối bằng dấu chấm (`labels.0.name`) — khớp `form-errors.ts` của FE |
 | `HttpException` khác của Nest (vd 404 route không tồn tại) | giữ status | map status → code chung (`NOT_FOUND`, `UNAUTHORIZED`…) | |
-| Mongo duplicate key (`MongoServerError`, `code === 11000`) | 409 | `DUPLICATE_RESOURCE` | `details` = tên field trùng (lấy từ `keyValue`), **không** trả giá trị/index |
+| Mongo duplicate key (`MongoServerError`, `code === 11000`) | 409 | `DUPLICATE_RESOURCE` | `details` = `{ fields: [...] }` tên field trùng (lấy từ `keyValue`), **không** trả giá trị/index |
 | Mongoose `CastError` | 400 | `INVALID_ID` | |
 | Mongoose `ValidationError` | 400 | `VALIDATION_FAILED` | Chỉ trả path + message ngắn |
 | Mọi lỗi khác | 500 | `INTERNAL_ERROR` | Message chung; log đầy đủ stack |
@@ -516,13 +519,14 @@ FE dựa vào `code` (ổn định) để xử lý; `message` để hiển thị
 - Service: chỉ `throw new AppException(ErrorCode.X)`.
 - Controller, repository: không `try/catch` để đổi lỗi.
 - Thêm lỗi mới = thêm value vào `ErrorCode` + entry trong `ERROR_MESSAGES`.
-- ❓ Ngôn ngữ message: tiếng Việt cố định, hay chuẩn bị i18n (FE tự dịch theo `code`)?
+- Message tiếng Việt cố định; FE xử lý theo `code`. Message validate mặc định của Zod dùng locale `vi` (`z.config(z.locales.vi())` trong `app.setup.ts`).
 
 ---
 
 ## 12. Response thành công
 
-- ❓ Trả thẳng data (mặc định Nest) hay bọc `{ data, meta }` bằng interceptor? Đề xuất: trả thẳng data; danh sách phân trang trả `PaginateResult`.
+- Trả thẳng data (không bọc `{ data, meta }`); danh sách phân trang trả `PaginateResult`.
+- Response API dùng **camelCase** và tên field theo hợp đồng với FE (vd `title`); DB giữ `snake_case`. Map ở file `<feature>.mapper.ts` (hoặc method `toResponse` của service), không trả thẳng document.
 
 ---
 
@@ -533,7 +537,8 @@ FE dựa vào `code` (ổn định) để xử lý; `message` để hiển thị
 | Service | Unit test, mock repository bằng `jest.fn()`; kiểm tra cả trường hợp throw đúng `ErrorCode` — **bắt buộc** |
 | Controller | Unit test, mock service; kiểm tra gọi đúng method |
 | Exception filter | Unit test từng dòng trong bảng 11.2 |
-| Repository | Test với DB thật/in-memory (❓ có dùng `mongodb-memory-server` không) |
+| Repository | Chưa có DB test (chưa dùng `mongodb-memory-server`): test filter bằng model giả khi query có logic (escape regex, scope…) |
+| HTTP | `src/app.http.spec.ts`: chạy cả `AppModule` qua supertest, thay model Mongoose + connection bằng bản giả — kiểm Guard → Zod pipe → controller → filter khi chưa có DB |
 | E2E | `test/*.e2e-spec.ts`, chạy cả luồng Guard → Zod → Controller → DB |
 
 **Tag truy vết:** test thực thi một acceptance criteria phải bắt đầu tên bằng tag AC của spec, vd `it('[AC-USR-02] throws USER_EMAIL_EXISTED when email is taken', …)`.
